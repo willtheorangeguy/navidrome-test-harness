@@ -45,3 +45,23 @@ TEST_HOOK is a self-contained Python file copied into the isolated runner. Read 
 Default image `navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4`. Set SERVER_IMAGE to another full image reference for compatibility testing. Reset before switching versions. The adapter and build target are specific to Go 1.25, Navidrome Go PDK b2debbb31c4c75cfede0c9f757c1abd03de476d4, Extism v1.1.3. Fixture generation uses digest-pinned mwader/static-ffmpeg 9.0.2-1 and ffprobe. See fixtures/manifest.json for the expected paths.
 
 [Upstream reference](https://github.com/navidrome/navidrome/tree/v0.65.0/plugins). Navidrome is GPL-3.0. The build uses the upstream Go PDK and test module at the revision in upstream.json. No server binaries, database snapshots or external harness code are committed. See VALIDATION.md for tested coverage.
+
+## GitHub releases
+
+A pushed stable tag such as `v1.2.3` builds and tests the Linux amd64 harness image, pushes `ghcr.io/<owner>/navidrome-test-harness:v1.2.3` using the workflow token, and creates or updates the GitHub release. The package path follows the actual repository name in lowercase. The release asset pins the pushed digest. The official media server is pulled separately.
+
+Download **docker-compose.yml** into an empty directory. Docker Compose v2 with the wait command or newer is required. For a private package, sign in to GHCR with read access first. No .env file or source checkout is required. Run these commands in order and check that seed exits successfully.
+
+```sh
+docker compose up -d
+docker compose wait seed
+docker compose exec -T server sh /plugins/enable.sh
+docker compose restart server
+docker compose run --rm --no-deps seed
+docker compose run --rm --no-deps check
+docker compose logs server | grep 'ORBIT user=orbit track='
+```
+
+The extra commands assign the plugin to the generated user and restart Navidrome before submitting the scrobble. Open http://127.0.0.1:4533 or set UI_PORT before starting. The password is generated locally in the auth volume. For interactive use only, read it with `docker compose run --rm --no-deps seed cat /secret`. Use `docker compose down` to stop or `docker compose down -v` to reset this sandbox. Use a different Compose project name for concurrent copies.
+
+To test packaging locally from source, run `python release.py test navidrome-test-harness:local`. This builds the image, runs the packaged scenario on a temporary Compose project, then removes its containers and volumes. The local image and dist/docker-compose.yml remain available.

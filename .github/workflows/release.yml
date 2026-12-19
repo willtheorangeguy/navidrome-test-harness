@@ -1,0 +1,49 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate version and select package
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "PACKAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.5"
+          cache: false
+      - name: Build and exercise release locally
+        run: python release.py test "$PACKAGE:$GITHUB_REF_NAME"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish tested image and pinned Compose file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="$PACKAGE:$GITHUB_REF_NAME"
+          docker push "$image"
+          pin=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
+          [[ "$pin" == "$PACKAGE@sha256:"* ]]
+          python release.py render "$pin"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/docker-compose.yml --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/docker-compose.yml --verify-tag --generate-notes --notes "Download docker-compose.yml and run docker compose up -d. See README for reference checks. Harness image: $pin"
+          fi

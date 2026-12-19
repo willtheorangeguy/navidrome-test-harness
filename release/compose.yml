@@ -1,0 +1,50 @@
+name: navidrome-sandbox
+services:
+  init:
+    image: HARNESS_IMAGE
+    network_mode: none
+    command: [python, /init.py]
+    volumes: [media:/media, auth:/auth, plugins:/plugins]
+  server:
+    image: ${SERVER_IMAGE:-navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4}
+    environment:
+      TZ: UTC
+      ND_PLUGINS_ENABLED: 'true'
+      ND_PLUGINS_FOLDER: /plugins
+      ND_MUSICFOLDER: /media
+    volumes:
+      - media:/media:ro
+      - state:/data
+      - plugins:/plugins
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  seed:
+    image: HARNESS_IMAGE
+    depends_on: [server]
+    environment: &env
+      SERVER_URL: http://server:4533
+    command: [python, /work/seed.py]
+    volumes: [auth:/auth:ro, client:/client]
+  check:
+    profiles: [test]
+    image: HARNESS_IMAGE
+    environment: *env
+    volumes: [client:/client]
+    command: [python, /work/event.py]
+  ui:
+    image: HARNESS_IMAGE
+    depends_on: [server]
+    command: [python, /work/ui.py, "4533"]
+    networks: [default, display]
+    ports: ["127.0.0.1:${UI_PORT:-4533}:8080"]
+networks:
+  default:
+    internal: true
+  display: {}
+volumes:
+  media:
+  state:
+  auth:
+  client:
+  plugins:

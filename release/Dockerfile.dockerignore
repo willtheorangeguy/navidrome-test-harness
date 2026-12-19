@@ -1,0 +1,7 @@
+**
+!bootstrap/*.py
+!fixtures/generate.sh
+!fixtures/manifest.json
+!release/*.py
+!release/*.sh
+!runtime/build/release/orbit.ndp
