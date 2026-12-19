@@ -1,0 +1,18 @@
+name: integration
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.5"
+          cache: false
+      - run: make test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence
+          path: reports/

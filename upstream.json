@@ -1,0 +1,6 @@
+{
+  "image": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+  "platforms": "amd64 arm64 386 arm/v6 arm/v7 riscv64",
+  "source": "https://github.com/navidrome/navidrome/tree/v0.65.0/plugins",
+  "sdk": "Go 1.25, Navidrome Go PDK b2debbb31c4c75cfede0c9f757c1abd03de476d4, Extism v1.1.3"
+}

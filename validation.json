@@ -1,0 +1,13 @@
+{
+  "project": "navidromeharnesst828e04fa96",
+  "passed": true,
+  "phase": "complete",
+  "image": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+  "architecture": "x86_64",
+  "version": "0.65.0 (b2debbb3)",
+  "fixtures": [
+    "2uIUkjQiFtI6FpLGW2glOC",
+    "6pnxJ4ZEGM0CuygPHqtyY8"
+  ],
+  "negative": "no fresh marker after disable"
+}

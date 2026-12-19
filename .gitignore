@@ -1,0 +1,9 @@
+.env
+runtime/
+reports/
+__pycache__/
+bin/
+obj/
+*.dll
+*.ndp
+*.wasm
