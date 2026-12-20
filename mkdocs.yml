@@ -1,0 +1,36 @@
+INHERIT: .mkdocs-shared/shared/mkdocs.base.yml
+site_name: Navidrome Test Harness
+site_description: Trace a Subsonic scrobble through a Navidrome WebAssembly plugin.
+site_author: willtheorangeguy
+site_url: https://williamvdg.me/navidrome-test-harness/
+repo_url: https://github.com/willtheorangeguy/navidrome-test-harness
+repo_name: willtheorangeguy/navidrome-test-harness
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; willtheorangeguy
+
+nav:
+  - Navidrome Test Harness: index.md
+  - Getting started: getting-started.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Configuration: configuration.md
+  - Deployment: deployment.md
+  - Architecture: architecture.md
+  - API: api.md
+  - Development:
+      - Extension development: development.md
+      - Testing: testing.md
+      - CI/CD: ci-cd.md
+  - Help:
+      - FAQ: faq.md
+      - Troubleshooting: troubleshooting.md
+      - Scope and limitations: roadmap.md
+  - About:
+      - License: license.md
+      - Contributing: https://github.com/willtheorangeguy/.github/blob/main/CONTRIBUTING.md
+      - Code of Conduct: https://github.com/willtheorangeguy/.github/blob/main/CODE_OF_CONDUCT.md
+      - Security: https://github.com/willtheorangeguy/.github/blob/main/SECURITY.md
+
+exclude_docs: |
+  docs.instructions.md
+  internal/
